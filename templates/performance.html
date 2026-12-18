@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Query Plans (EXPLAIN ANALYZE, BUFFERS)</h4>
+<p class="text-muted">Live plans from the current database state.</p>
+{% for title, plan in plans.items() %}
+<div class="card mb-3">
+  <div class="card-header">{{ title }}</div>
+  <pre class="card-body mb-0 small">{{ plan }}</pre>
+</div>
+{% endfor %}
+<h4 class="mt-4">Indexes</h4>
+<table class="table table-sm table-striped bg-white">
+  <thead class="table-dark"><tr><th>Table</th><th>Index</th><th>Size</th><th>Definition</th></tr></thead>
+  {% for i in indexes %}
+  <tr><td>{{ i.tablename }}</td><td>{{ i.indexname }}</td><td>{{ i.size }}</td><td class="small">{{ i.indexdef }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

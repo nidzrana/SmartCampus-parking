@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mb-4"><div class="card-header">Register Vehicle</div>
+  <form method="post" class="card-body row g-2">
+    <div class="col-md-3"><input name="platenumber" class="form-control" placeholder="Plate" required></div>
+    <div class="col-md-4"><input name="ownername" class="form-control" placeholder="Owner name" required></div>
+    <div class="col-md-3"><select name="category" class="form-select">
+      <option>Car</option><option>Bike</option><option>Van</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Register</button></div>
+  </form></div>
+<table class="table table-striped bg-white">
+  <thead class="table-dark"><tr><th>ID</th><th>Plate</th><th>Owner</th><th>Category</th></tr></thead>
+  {% for r in rows %}<tr><td>{{ r.vehicleid }}</td><td>{{ r.platenumber }}</td><td>{{ r.ownername }}</td><td>{{ r.category }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

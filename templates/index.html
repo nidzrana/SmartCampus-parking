@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Dashboard</h4>
+  <span class="badge text-bg-dark fs-6" id="clock"></span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-success text-white">Vehicle Entry</div>
+      <form method="post" class="card-body">
+        <input type="hidden" name="action" value="entry">
+        <div class="row g-2 mb-2">
+          <div class="col-12 col-xl-6">
+            <input name="platenumber" class="form-control" placeholder="Plate number" required>
+          </div>
+          <div class="col-12 col-xl-6">
+            <select name="zoneid" class="form-select">
+              {% for z in zones %}<option value="{{ z.zoneid }}">{{ z.zonename }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-success w-100">Allocate Slot</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-danger text-white">Vehicle Exit</div>
+      <form method="post" class="card-body">
+        <input type="hidden" name="action" value="exit">
+        <input name="platenumber" class="form-control mb-2" placeholder="Plate number" required>
+        <button class="btn btn-danger w-100">Record Exit</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<h5>Zone Occupancy</h5>
+<table class="table table-bordered bg-white align-middle">
+  <thead class="table-dark">
+    <tr><th>Zone</th><th>Capacity</th><th>Occupied</th><th>Free</th><th style="min-width:200px">Occupancy</th></tr>
+  </thead>
+  {% for r in occupancy %}
+  {% set p = r.pct|float %}
+  <tr>
+    <td>{{ r.zonename }}</td>
+    <td>{{ r.capacity }}</td>
+    <td>{{ r.occupied }}</td>
+    <td>{{ r.free }}</td>
+    <td>
+      <div class="progress" style="height: 24px;">
+        <div class="progress-bar occupancy-bar {{ 'bg-danger' if p >= 80 else 'bg-warning text-dark' if p >= 50 else 'bg-primary' }}"
+             role="progressbar"
+             data-occupancy="{{ p }}">
+          {% if p > 0 %}{{ p }}%{% endif %}
+        </div>
+      </div>
+      {% if p == 0 %}<small class="text-muted">0.0%</small>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h5 class="mt-4">Currently Parked</h5>
+<table class="table table-striped bg-white align-middle">
+  <thead class="table-dark">
+    <tr><th>Plate</th><th>Owner</th><th>Category</th><th>Zone</th><th>Slot</th><th>Entry Time</th><th>Parked For</th><th></th></tr>
+  </thead>
+  {% for r in parked %}
+  <tr>
+    <td class="text-nowrap">{{ r.platenumber }}</td>
+    <td>{{ r.ownername }}</td>
+    <td>{{ r.category }}</td>
+    <td>{{ r.zonename }}</td>
+    <td>{{ r.slotcode }}</td>
+    <td>{{ r.entrytime.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+    <td>{{ r.parked_for }}</td>
+    <td>
+      <form method="post" class="m-0">
+        <input type="hidden" name="action" value="exit">
+        <input type="hidden" name="platenumber" value="{{ r.platenumber }}">
+        <button class="btn btn-sm btn-outline-danger">Exit</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="text-center text-muted">No vehicles parked</td></tr>
+  {% endfor %}
+</table>
+
+<script>
+  function tick(){ document.getElementById('clock').textContent = new Date().toLocaleString(); }
+  tick(); setInterval(tick, 1000);
+</script>
+{% endblock %}

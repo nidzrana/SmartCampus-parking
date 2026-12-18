@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><input name="plate" value="{{ plate }}" class="form-control" placeholder="Filter by plate"></div>
+  <div class="col-auto"><button class="btn btn-primary">Search</button>
+  <a href="/history" class="btn btn-secondary">Reset</a></div>
+</form>
+<table class="table table-striped table-sm bg-white">
+  <thead class="table-dark"><tr><th>#</th><th>Plate</th><th>Owner</th><th>Zone</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Status</th><th>Duration</th></tr></thead>
+  {% for r in rows %}
+  <tr><td>{{ r.sessionid }}</td><td>{{ r.platenumber }}</td><td>{{ r.ownername }}</td><td>{{ r.zonename }}</td><td>{{ r.slotcode }}</td>
+      <td>{{ r.entrytime.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{{ r.exittime.strftime('%Y-%m-%d %H:%M') if r.exittime else '-' }}</td>
+      <td><span class="badge bg-{{ 'success' if r.status == 'Active' else 'secondary' }}">{{ r.status }}</span></td>
+      <td>{{ r.duration or '-' }}</td></tr>
+  {% endfor %}
+</table>
+<small class="text-muted">Showing latest 100 sessions.</small>
+{% endblock %}
