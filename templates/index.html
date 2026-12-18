@@ -40,7 +40,7 @@
 <h5>Zone Occupancy</h5>
 <table class="table table-bordered bg-white align-middle">
   <thead class="table-dark">
-    <tr><th>Zone</th><th>Capacity</th><th>Occupied</th><th>Free</th><th style="min-width:200px">Occupancy</th></tr>
+    <tr><th>Zone</th><th>Capacity</th><th>Occupied</th><th>Free</th><th style="min-width:300px">Occupancy</th></tr>
   </thead>
   {% for r in occupancy %}
   {% set p = r.pct|float %}
@@ -50,14 +50,16 @@
     <td>{{ r.occupied }}</td>
     <td>{{ r.free }}</td>
     <td>
-      <div class="progress" style="height: 24px;">
-        <div class="progress-bar occupancy-bar {{ 'bg-danger' if p >= 80 else 'bg-warning text-dark' if p >= 50 else 'bg-primary' }}"
-             role="progressbar"
-             data-occupancy="{{ p }}">
-          {% if p > 0 %}{{ p }}%{% endif %}
+      <div class="d-flex align-items-center gap-2">
+        <div class="progress flex-grow-1" style="height: 22px;">
+          <div class="progress-bar {{ 'bg-danger' if p >= 80 else 'bg-warning' if p >= 50 else 'bg-primary' }}"
+               role="progressbar"
+            data-width="{{ p }}"
+            style="min-width: 0; padding: 0; overflow: hidden;"
+               aria-valuenow="{{ p }}" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
+        <span class="fw-semibold text-nowrap" style="min-width: 3.5em;">{{ p }}%</span>
       </div>
-      {% if p == 0 %}<small class="text-muted">0.0%</small>{% endif %}
     </td>
   </tr>
   {% endfor %}
@@ -91,6 +93,9 @@
 </table>
 
 <script>
+  document.querySelectorAll('.progress-bar[data-width]').forEach(function(bar) {
+    bar.style.width = bar.dataset.width + '%';
+  });
   function tick(){ document.getElementById('clock').textContent = new Date().toLocaleString(); }
   tick(); setInterval(tick, 1000);
 </script>
